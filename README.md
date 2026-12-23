@@ -19,6 +19,22 @@ Self-hosted single-store product album and catalog commerce platform — a full-
 
 ---
 
+## Screenshots
+
+| Storefront Catalog (Mobile) | Store Feed (Mobile · Dark) | Product Detail (Mobile) |
+| :---: | :---: | :---: |
+| ![Storefront Catalog Mobile](docs/screenshots/en/public-catalog-mobile.png) | ![Store Feed Mobile Dark](docs/screenshots/en/public-feed-mobile.png) | ![Product Detail Mobile](docs/screenshots/en/public-product-mobile.png) |
+
+| Album Detail (Mobile · Dark) | Admin Login (Mobile) | Admin Dashboard (Mobile · Dark) | Admin Products (Mobile) |
+| :---: | :---: | :---: | :---: |
+| ![Album Detail Mobile Dark](docs/screenshots/en/public-album-mobile.png) | ![Admin Login Mobile](docs/screenshots/en/admin-login-mobile.png) | ![Admin Dashboard Mobile Dark](docs/screenshots/en/admin-dashboard-mobile.png) | ![Admin Products Mobile](docs/screenshots/en/admin-products-mobile.png) |
+
+**Storefront Catalog (Desktop · Dark)**
+
+![Storefront Catalog Desktop Dark](docs/screenshots/en/public-catalog-desktop.png)
+
+---
+
 ## Highlights
 
 - **Public Storefront & Album Experience**: Product catalog & visual search (`/`), store feed (`/feed`), album detail viewer (`/albums/:slug`), password/code-gated private share links (`/shares/:id`), product detail (`/products/:slug`), order checkout & payment status (`/orders/:id`), local favorites (`/favorites`), short-link redirects (`/to?code=`), shareable posters, new-arrival Web Push subscriptions, and English/Chinese switching.

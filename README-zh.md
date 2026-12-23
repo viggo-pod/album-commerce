@@ -19,6 +19,22 @@
 
 ---
 
+## 界面预览
+
+| 商品图册首页（移动端） | 店铺动态（移动端 · 深色） | 商品详情（移动端） |
+| :---: | :---: | :---: |
+| ![商品图册首页移动端](docs/screenshots/zh/public-catalog-mobile.png) | ![店铺动态移动端深色](docs/screenshots/zh/public-feed-mobile.png) | ![商品详情移动端](docs/screenshots/zh/public-product-mobile.png) |
+
+| 相册详情（移动端 · 深色） | 后台登录（移动端） | 后台概览（移动端 · 深色） | 商品管理（移动端） |
+| :---: | :---: | :---: | :---: |
+| ![相册详情移动端深色](docs/screenshots/zh/public-album-mobile.png) | ![后台登录移动端](docs/screenshots/zh/admin-login-mobile.png) | ![后台概览移动端深色](docs/screenshots/zh/admin-dashboard-mobile.png) | ![商品管理移动端](docs/screenshots/zh/admin-products-mobile.png) |
+
+**商品图册首页（桌面端 · 深色）**
+
+![商品图册首页桌面端深色](docs/screenshots/zh/public-catalog-desktop.png)
+
+---
+
 ## 核心特性
 
 - **公开门店与相册体验**：商品图册与以图搜款（`/`）、店铺动态（`/feed`）、相册详情浏览（`/albums/:slug`）、私密分享访问（`/shares/:id`）、商品详情（`/products/:slug`）、订单支付与状态页（`/orders/:id`）、本地收藏（`/favorites`）、短链跳转（`/to?code=`）、海报分享、上新 Web Push 订阅及中英文切换。
