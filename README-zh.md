@@ -21,13 +21,13 @@
 
 ## 界面预览
 
-| 商品图册首页（移动端） | 店铺动态（移动端 · 深色） | 商品详情（移动端） |
+| 商品图册首页（移动端） | 商品详情与多规格（移动端） | 订单结算与支付（移动端 · 深色） |
 | :---: | :---: | :---: |
-| ![商品图册首页移动端](docs/screenshots/zh/public-catalog-mobile.png) | ![店铺动态移动端深色](docs/screenshots/zh/public-feed-mobile.png) | ![商品详情移动端](docs/screenshots/zh/public-product-mobile.png) |
+| ![商品图册首页移动端](docs/screenshots/zh/public-catalog-mobile.png) | ![商品详情与多规格移动端](docs/screenshots/zh/public-product-mobile.png) | ![订单结算与支付移动端深色](docs/screenshots/zh/public-order-mobile.png) |
 
-| 相册详情（移动端 · 深色） | 后台登录（移动端） | 后台概览（移动端 · 深色） | 商品管理（移动端） |
+| 商品管理（移动端） | 订单管理（移动端 · 深色） | 客户定价规则（移动端） | 询单线索（移动端 · 深色） |
 | :---: | :---: | :---: | :---: |
-| ![相册详情移动端深色](docs/screenshots/zh/public-album-mobile.png) | ![后台登录移动端](docs/screenshots/zh/admin-login-mobile.png) | ![后台概览移动端深色](docs/screenshots/zh/admin-dashboard-mobile.png) | ![商品管理移动端](docs/screenshots/zh/admin-products-mobile.png) |
+| ![商品管理移动端](docs/screenshots/zh/admin-products-mobile.png) | ![订单管理移动端深色](docs/screenshots/zh/admin-orders-mobile.png) | ![客户定价规则移动端](docs/screenshots/zh/admin-pricing-mobile.png) | ![询单线索移动端深色](docs/screenshots/zh/admin-leads-mobile.png) |
 
 **商品图册首页（桌面端 · 深色）**
 

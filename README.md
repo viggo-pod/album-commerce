@@ -21,17 +21,17 @@ Self-hosted single-store product album and catalog commerce platform — a full-
 
 ## Screenshots
 
-| Storefront Catalog (Mobile) | Store Feed (Mobile · Dark) | Product Detail (Mobile) |
+| Product Catalog (Mobile) | Product Detail & Variants (Mobile) | Order Checkout & Payment (Mobile · Dark) |
 | :---: | :---: | :---: |
-| ![Storefront Catalog Mobile](docs/screenshots/en/public-catalog-mobile.png) | ![Store Feed Mobile Dark](docs/screenshots/en/public-feed-mobile.png) | ![Product Detail Mobile](docs/screenshots/en/public-product-mobile.png) |
+| ![Product Catalog Mobile](docs/screenshots/en/public-catalog-mobile.png) | ![Product Detail Mobile](docs/screenshots/en/public-product-mobile.png) | ![Order Payment Mobile Dark](docs/screenshots/en/public-order-mobile.png) |
 
-| Album Detail (Mobile · Dark) | Admin Login (Mobile) | Admin Dashboard (Mobile · Dark) | Admin Products (Mobile) |
+| Admin Products (Mobile) | Admin Orders (Mobile · Dark) | Customer Pricing Rules (Mobile) | Inquiry Leads (Mobile · Dark) |
 | :---: | :---: | :---: | :---: |
-| ![Album Detail Mobile Dark](docs/screenshots/en/public-album-mobile.png) | ![Admin Login Mobile](docs/screenshots/en/admin-login-mobile.png) | ![Admin Dashboard Mobile Dark](docs/screenshots/en/admin-dashboard-mobile.png) | ![Admin Products Mobile](docs/screenshots/en/admin-products-mobile.png) |
+| ![Admin Products Mobile](docs/screenshots/en/admin-products-mobile.png) | ![Admin Orders Mobile Dark](docs/screenshots/en/admin-orders-mobile.png) | ![Customer Pricing Rules Mobile](docs/screenshots/en/admin-pricing-mobile.png) | ![Inquiry Leads Mobile Dark](docs/screenshots/en/admin-leads-mobile.png) |
 
-**Storefront Catalog (Desktop · Dark)**
+**Product Catalog (Desktop · Dark)**
 
-![Storefront Catalog Desktop Dark](docs/screenshots/en/public-catalog-desktop.png)
+![Product Catalog Desktop Dark](docs/screenshots/en/public-catalog-desktop.png)
 
 ---
 
