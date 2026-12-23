@@ -2,7 +2,7 @@
 
 # 🛍️ album-commerce
 
-Self-hosted single-store product album and catalog commerce platform — a full-featured open-source alternative in the style of 微购相册 (wegooooo.com).
+A self-hosted single-store product album and catalog app, built in the style of 微购相册 (wegooooo.com).
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.11-blue.svg)](https://github.com/viggo-pod/album-commerce)
@@ -13,9 +13,11 @@ Self-hosted single-store product album and catalog commerce platform — a full-
 
 </div>
 
-**album-commerce is a self-hosted, responsive single-store product album and catalog commerce platform inspired by [微购相册](https://www.wegooooo.com/) (wegooooo.com)** — combining public catalog/album browsing, visual product search, private share links, customer pricing, inquiries/orders, and optional Stripe checkout with a hardened admin workspace, S3/Cloudflare R2 storage, async workers, and automated lifecycle management.
+**album-commerce** is a **mobile-first**, open-source single-store app you can run on your own server to share product photos, price quotes, and orders in one place, similar to [微购相册](https://www.wegooooo.com/) (wegooooo.com). It is designed primarily for phones; desktop browsers work, but desktop is not the main focus. Buyers can browse catalogs, search by image, open password-protected share links, and place orders or send inquiries. You get an admin panel, optional Stripe payments, S3/Cloudflare R2 storage, and background jobs for video transcoding and cleanup.
 
-> Looking for a pure minimalist cloud album without e-commerce, orders, or pricing? See the lightweight sibling project [album-cloud](https://github.com/viggo-pod/album-cloud).
+> **Mobile-first note:** Both the storefront and the admin panel are built for mobile browsers first. Desktop layout is supported as a convenience, not a primary target. A standalone desktop client is on the roadmap below.
+>
+> Just want a plain photo album with no orders, pricing, or checkout? Use the lighter repo instead: [album-cloud](https://github.com/viggo-pod/album-cloud).
 
 ---
 
@@ -35,23 +37,23 @@ Self-hosted single-store product album and catalog commerce platform — a full-
 
 ---
 
-## Highlights
+## What It Does
 
-- **Public Storefront & Album Experience**: Product catalog & visual search (`/`), store feed (`/feed`), album detail viewer (`/albums/:slug`), password/code-gated private share links (`/shares/:id`), product detail (`/products/:slug`), order checkout & payment status (`/orders/:id`), local favorites (`/favorites`), short-link redirects (`/to?code=`), shareable posters, new-arrival Web Push subscriptions, and English/Chinese switching.
-- **Hardened Admin Workspace**: Accessed via a custom 6-character Base62 prefix (`/<ADMIN_ENTRY_CODE>/login`), featuring dashboard analytics, feed posts, media library & recycle bin, product & album editors, customer pricing rules, comments, inquiry leads, order management, and store/legal settings.
-- **Async Workers & Storage Lifecycle**: Dedicated `task-worker` and `lifecycle` processes handle video transcoding, expiration sweeps, storage garbage collection, multilingual translation, Feishu webhook alerts, SMTP email receipts, Google Drive order archive snapshots, and Web Push campaigns.
-- **Storage & Edge Flexibility**: Supports local filesystem storage as well as S3-compatible backends and Cloudflare R2 with an optional Worker proxy (`deploy/cloudflare-r2-worker/`).
-- **PWA Support**: Ships `manifest.webmanifest` (admin manifest served at `/<ADMIN_ENTRY_CODE>/manifest.webmanifest` to avoid leaking the entry code; legacy `/__admin_assets__/manifest.webmanifest` returns `404`) and a Service Worker that caches only static assets and the SPA shell—never API responses, sessions, or media files.
-- **PostgreSQL 17 Migrations**: Ordered Drizzle SQL migrations under `apps/api/src/db/migrations/` (`0000_v1_baseline.sql` through `0017_phase2_schema_convergence.sql`).
+- **Storefront**: Product catalog with image search (`/`), store feed (`/feed`), album view (`/albums/:slug`), password/code-protected private share links (`/shares/:id`), product pages (`/products/:slug`), order & payment status (`/orders/:id`), local favorites (`/favorites`), short links (`/to?code=`), shareable posters, Web Push new-arrival alerts, and English/Chinese UI switching.
+- **Admin panel**: Accessed via a custom 6-character Base62 URL prefix (`/<ADMIN_ENTRY_CODE>/login`). Includes dashboard stats, feed posts, media library and recycle bin, product and album editors, customer pricing rules, comments, inquiry leads, orders, traffic analytics, and store/policy settings.
+- **Background workers**: Separate `task-worker` and `lifecycle` processes handle video transcoding, expiry cleanup, unused file cleanup, translation, Feishu alerts, SMTP order emails, Google Drive order archives, and Web Push sends.
+- **Storage options**: Use local disk out of the box, or switch to S3 / Cloudflare R2 (with an optional Worker proxy in `deploy/cloudflare-r2-worker/`).
+- **PWA**: Includes `manifest.webmanifest` (the admin manifest is served under `/<ADMIN_ENTRY_CODE>/manifest.webmanifest` so the entry code stays hidden; `/__admin_assets__/manifest.webmanifest` returns `404`) and a Service Worker that only caches static files and the app shell, never API calls, sessions, or media.
+- **Database migrations**: Ordered PostgreSQL 17 Drizzle SQL migrations in `apps/api/src/db/migrations/` (`0000_v1_baseline.sql` through `0017_phase2_schema_convergence.sql`).
 
 ---
 
-## Architecture & Request Flow
+## How It Fits Together
 
 ```mermaid
 flowchart TD
-    V[Visitor / Admin Browser] --> N["Nginx Edge (SPA, rate limits, /api proxy)"]
-    N -->|Static / Shell| W["Dual-Entry Web SPA (public & admin)"]
+    V[Visitor / Admin Browser] --> N["Nginx (SPA, rate limits, /api proxy)"]
+    N -->|Static / Shell| W["Public & Admin SPAs"]
     N -->|/api, /health, /media, /to| A[Fastify API Server]
     A --> P[(PostgreSQL 17)]
     A --> S["Local / S3 / Cloudflare R2 Storage"]
@@ -62,40 +64,40 @@ flowchart TD
     LW --> S
 ```
 
-### 1. Public & Admin Dual-Entry Web
-- **Public SPA** (`apps/web/public/App.tsx`):
-  - Canonical routes: `/`, `/feed`, `/favorites`, `/albums/:slug`, `/shares/:id`, `/products/:slug`, `/orders/:id`, `/to?code=`, `/unavailable`, `/privacy-policy`, `/terms-of-service`, `/settings`
-  - Redirect aliases: `/albums` → `/favorites`, `/catalog` → `/`, `/privacy` → `/privacy-policy`, `/terms` → `/terms-of-service`
-- **Admin SPA** (`apps/web/admin/App.tsx`):
+### 1. Public & Admin Web Apps
+- **Public app** (`apps/web/public/App.tsx`):
+  - Routes: `/`, `/feed`, `/favorites`, `/albums/:slug`, `/shares/:id`, `/products/:slug`, `/orders/:id`, `/to?code=`, `/unavailable`, `/privacy-policy`, `/terms-of-service`, `/settings`
+  - Redirects: `/albums` → `/favorites`, `/catalog` → `/`, `/privacy` → `/privacy-policy`, `/terms` → `/terms-of-service`
+- **Admin app** (`apps/web/admin/App.tsx`):
   - `/<ADMIN_ENTRY_CODE>/login`, `/<ADMIN_ENTRY_CODE>`, `feed`, `media`, `recycle-bin`, `products`, `products/new`, `products/:id`, `pricing`, `albums`, `albums/:id`, `comments`, `leads`, `orders`, `analytics`, `settings`
 
-### 2. API Server & Contracts
-- Built with Fastify and backed by PostgreSQL 17; shared schemas, DTOs, and routes live in `packages/contracts/`.
-- API exposes `/health/ready` only after PostgreSQL is reachable.
+### 2. API & Shared Packages
+- Fastify API backed by PostgreSQL 17; shared schemas, DTOs, and route constants live in `packages/contracts/`.
+- `/health/ready` only returns ready once PostgreSQL responds.
 
-### 3. CLI Entry Points
-Run after building `apps/api` (or via `pnpm --filter @album-commerce/api <script>` from the repo root):
-- `node dist/db/migrate.js` (`db:migrate`): Applies database migrations (requires `DATABASE_URL`).
-- `node dist/cli/init-store.js` (`store:init`): Initializes the default single-store record (requires `DATABASE_URL` and `STORE_NAME`).
-- `node dist/cli/task-worker.js` (`task:worker`): Starts the async task worker.
-- `node dist/cli/lifecycle-worker.js --dry-run | --execute` (`lifecycle:worker`): Runs storage and lifecycle scans/cleanup.
+### 3. CLI Commands
+Run these after building `apps/api` (or via `pnpm --filter @album-commerce/api <script>` from the repo root):
+- `node dist/db/migrate.js` (`db:migrate`): run database migrations (needs `DATABASE_URL`).
+- `node dist/cli/init-store.js` (`store:init`): create the initial single-store record (needs `DATABASE_URL` and `STORE_NAME`).
+- `node dist/cli/task-worker.js` (`task:worker`): start the background task worker.
+- `node dist/cli/lifecycle-worker.js --dry-run | --execute` (`lifecycle:worker`): check or clean up expired content and unused files.
 
-### 4. Reverse Proxy Security Baseline
-`deploy/nginx.conf` trusts `CF-Connecting-IP` from internal/Cloudflare CIDRs to restore client IPs. If deployed behind a **non-Cloudflare** reverse proxy (e.g. Caddy, Traefik, or host Nginx), strip or overwrite `CF-Connecting-IP` at the edge—or remove the private `set_real_ip_from` ranges in `deploy/nginx.conf`—so clients cannot spoof headers to bypass rate limits.
+### 4. Note on Reverse Proxies
+`deploy/nginx.conf` trusts `CF-Connecting-IP` from internal and Cloudflare CIDR ranges to get the real client IP. If you put a **non-Cloudflare** proxy in front (Caddy, Traefik, host Nginx, etc.), strip or overwrite `CF-Connecting-IP` there — or remove the private `set_real_ip_from` lines in `deploy/nginx.conf` — so visitors cannot spoof headers to dodge rate limits.
 
 ---
 
-## Configuration & Prerequisites
+## Requirements & Configuration
 
-### Prerequisites
+### Requirements
 - Node.js `>= 22.12`
 - pnpm `11`
 - PostgreSQL `17`
-- Docker & Docker Compose (containerized deployment and E2E)
-- `ffmpeg` (optional for local video transcoding; pre-installed in Docker images)
+- Docker & Docker Compose (for container deploy and E2E tests)
+- `ffmpeg` (optional for local video transcoding; already in the Docker image)
 
-### Zero-Secrets Policy
-This repository ships **no real domains, accounts, passwords, keys, webhooks, or third-party credentials**. Copy the templates and populate your own values before starting:
+### No Real Credentials Included
+There are **no real domains, accounts, passwords, keys, webhooks, or third-party credentials** in this repo. Copy the templates and fill in your own values:
 
 ```bash
 # Local development
@@ -107,64 +109,64 @@ cp deploy/.env.example deploy/.env
 
 ### Required Environment Variables (`packages/config`)
 
-| Variable | Description | Requirements / `deploy/deploy.sh` Behavior |
+| Variable | What it's for | Rules / `deploy/deploy.sh` behavior |
 | :--- | :--- | :--- |
-| `APP_ORIGIN` | Full frontend origin | Required for public deployment (forbids `localhost`/`example.*`) |
-| `PUBLIC_BASE_URL` | Public base URL for share/short links | Required for public deployment |
+| `APP_ORIGIN` | Full frontend origin URL | Required for public deploy (no `localhost`/`example.*`) |
+| `PUBLIC_BASE_URL` | Base URL for share and short links | Required for public deploy |
 | `POSTGRES_DB` | PostgreSQL database name | Default `album_commerce` |
-| `POSTGRES_USER` | PostgreSQL user | Default `album` (local example `app`) |
-| `POSTGRES_PASSWORD` | PostgreSQL password | Strong random value (auto-generated by `deploy/deploy.sh` if empty) |
-| `DATABASE_URL` | PostgreSQL connection string | Required locally; assembled automatically by Compose |
-| `SESSION_SECRET` | Session signing secret | Random string, >= 32 chars (auto-generated by `deploy/deploy.sh` if empty) |
-| `ADMIN_ENTRY_CODE` | Admin route prefix (6-char Base62) | Random value recommended (auto-generated by `deploy/deploy.sh` if empty; manual `Dockerfile.web` builds must pass `--build-arg VITE_ADMIN_ENTRY_CODE=...`) |
-| `ADMIN_EMAIL` | Admin login email | Real email required publicly (forbids `.local`/`example.*`) |
-| `ADMIN_PASSWORD` | Admin login password | Strong password (auto-generated by `deploy/deploy.sh` if empty; recreate `api` after changing) |
+| `POSTGRES_USER` | PostgreSQL username | Default `album` (local example `app`) |
+| `POSTGRES_PASSWORD` | PostgreSQL password | Strong random value (auto-generated by `deploy/deploy.sh` if blank) |
+| `DATABASE_URL` | PostgreSQL connection string | Required locally; built automatically in Compose |
+| `SESSION_SECRET` | Session signing secret | Random string, >= 32 chars (auto-generated by `deploy/deploy.sh` if blank) |
+| `ADMIN_ENTRY_CODE` | Admin URL prefix (6-char Base62) | Random value recommended (auto-generated by `deploy/deploy.sh` if blank; manual `Dockerfile.web` builds must pass `--build-arg VITE_ADMIN_ENTRY_CODE=...`) |
+| `ADMIN_EMAIL` | Admin login email | Real email required publicly (no `.local`/`example.*`) |
+| `ADMIN_PASSWORD` | Admin login password | Strong password (auto-generated by `deploy/deploy.sh` if blank; recreate `api` after changing) |
 | `STORE_NAME` | Store display name | Required (e.g. `"My Store"`) |
-| `MEDIA_ROOT` | Local media storage directory | Required locally (e.g. `./data/media`); fixed to `/data/media` in Compose |
-| `COOKIE_SECURE` | Restrict cookies to HTTPS | `false` for local/HTTP, `true` for HTTPS production (auto-derived by `deploy/deploy.sh`) |
-| `MAX_UPLOAD_BYTES` | Per-file upload cap (bytes) | Default `134217728` (128 MB) |
+| `MEDIA_ROOT` | Local media folder | Required locally (e.g. `./data/media`); fixed to `/data/media` in Compose |
+| `COOKIE_SECURE` | Send cookies over HTTPS only | `false` for local/HTTP, `true` for HTTPS prod (auto-set by `deploy/deploy.sh`) |
+| `MAX_UPLOAD_BYTES` | Per-file upload limit (bytes) | Default `134217728` (128 MB) |
 | `LOG_LEVEL` | Log level | Required (`fatal`/`error`/`warn`/`info`/`debug`/`trace`) |
 
-### Optional Integrations (Disabled When Empty)
+### Optional Integrations (Off When Empty)
 
-| Module | Variables | Notes & Constraints |
+| Feature | Variables | Notes |
 | :--- | :--- | :--- |
-| CORS Allowlist | `ALLOWED_ORIGINS` | Comma-separated extra origins; defaults to trusting only `APP_ORIGIN` |
-| S3 / Cloudflare R2 | `STORAGE_DRIVER=s3`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE` | Defaults to `local`. `S3_ENDPOINT` must use public HTTPS in production |
+| Extra CORS origins | `ALLOWED_ORIGINS` | Comma-separated; defaults to trusting only `APP_ORIGIN` |
+| S3 / Cloudflare R2 | `STORAGE_DRIVER=s3`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE` | Defaults to `local`. `S3_ENDPOINT` must use public HTTPS in prod |
 | R2 Public Worker | `R2_PUBLIC_WORKER_ORIGIN`, `R2_PRESIGNED_URL_TTL_SECONDS` | See `deploy/cloudflare-r2-worker/README.md` |
-| Cloudflare Cache Purge | `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | **Must be configured as a pair** |
-| Stripe Checkout | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | **Must be configured as a pair** |
-| Web Push Alerts | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_SUBSCRIPTION_ENCRYPTION_KEY` | **All 4 must be configured together**; auto-generated as a set by `deploy/deploy.sh` if empty |
+| Cloudflare Cache Purge | `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | **Set both together** |
+| Stripe Checkout | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | **Set both together** |
+| Web Push Alerts | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_SUBSCRIPTION_ENCRYPTION_KEY` | **Set all 4 together**; `deploy/deploy.sh` generates a full set if blank |
 | Auto Translation | `TRANSLATION_PROVIDER`, `GOOGLE_TRANSLATE_API_KEY`, `TRANSLATION_MONTHLY_CHAR_LIMIT`, `TRANSLATION_API_URL`, `TRANSLATION_API_KEY`, `TRANSLATION_API_REGION` | Supports `google` or `azure` |
-| Feishu Webhook | `FEISHU_WEBHOOK_URL`, `FEISHU_WEBHOOK_SECRET` | Only official Feishu/Lark HTTPS webhook domains are permitted |
-| Email Receipts | `EMAIL_RECEIPT_ENABLED`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | All SMTP settings required when enabled |
-| Order Archive & Google Drive | `ORDER_ARCHIVE_DIR`, `GDRIVE_ORDER_ARCHIVE_ENABLED`, `GDRIVE_FOLDER_ID`, `GDRIVE_SERVICE_ACCOUNT_JSON_BASE64`, `GDRIVE_SERVICE_ACCOUNT_KEY_FILE`, `GDRIVE_OAUTH_CLIENT_ID`, `GDRIVE_OAUTH_CLIENT_SECRET`, `GDRIVE_OAUTH_REFRESH_TOKEN` | Service Account (pinned to `https://oauth2.googleapis.com/token`) or OAuth |
-| Operations & Tuning | `HTTP_PORT` (`18080`), `LIFECYCLE_INTERVAL_SECONDS` (`3600`), `TASK_LEASE_MS` (`30000`), `BACKUP_DIR`, `INFRA_PROVIDER_NAME`, `STORAGE_PROVIDER_NAME` | Backup workflow documented in `deploy/backup/restore.md` |
+| Feishu Webhook | `FEISHU_WEBHOOK_URL`, `FEISHU_WEBHOOK_SECRET` | Only official Feishu/Lark HTTPS webhook domains are allowed |
+| Email Receipts | `EMAIL_RECEIPT_ENABLED`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Fill in all SMTP fields when turned on |
+| Order Archive & Google Drive | `ORDER_ARCHIVE_DIR`, `GDRIVE_ORDER_ARCHIVE_ENABLED`, `GDRIVE_FOLDER_ID`, `GDRIVE_SERVICE_ACCOUNT_JSON_BASE64`, `GDRIVE_SERVICE_ACCOUNT_KEY_FILE`, `GDRIVE_OAUTH_CLIENT_ID`, `GDRIVE_OAUTH_CLIENT_SECRET`, `GDRIVE_OAUTH_REFRESH_TOKEN` | Service Account (fixed to `https://oauth2.googleapis.com/token`) or OAuth |
+| Ports, Backups & Tuning | `HTTP_PORT` (`18080`), `LIFECYCLE_INTERVAL_SECONDS` (`3600`), `TASK_LEASE_MS` (`30000`), `BACKUP_DIR`, `INFRA_PROVIDER_NAME`, `STORAGE_PROVIDER_NAME` | See `deploy/backup/restore.md` for backups |
 
 ---
 
-## Quick Start & Deployment
+## Getting Started
 
-### Local Development
+### Local Dev
 
 ```bash
 cp .env.example .env
-# Populate required variables from the table above
+# Fill in the required values listed above
 
 pnpm install
 pnpm dev
 ```
 
-### Docker Compose (Recommended: Deploy Script)
+### Docker Compose (Using the Deploy Script)
 
 ```bash
 cp deploy/.env.example deploy/.env
 # Fill in APP_ORIGIN, PUBLIC_BASE_URL, STORE_NAME, ADMIN_EMAIL, etc.
 
-# Public deployment (enforces non-local domains, real email, and HTTPS storage endpoints)
+# Public deploy (checks for non-local domains, real email, and HTTPS storage endpoints)
 bash deploy/deploy.sh --env-file deploy/.env
 
-# Local loopback smoke test
+# Local loopback test
 bash deploy/deploy.sh --env-file deploy/.env --allow-local
 ```
 
@@ -178,37 +180,37 @@ docker compose -p album-commerce-prod --env-file deploy/.env -f deploy/compose.y
 
 ---
 
-## Directory Structure
+## Project Layout
 
 ```text
 album-commerce/
 ├── apps/
-│   ├── api/                         # Fastify API, DB migrations & CLI workers
+│   ├── api/                         # Fastify API, DB migrations & workers
 │   │   ├── drizzle.config.ts
 │   │   └── src/
-│   └── web/                         # Dual-entry Vite SPA (public storefront & admin workspace)
+│   └── web/                         # Vite SPAs (public storefront & admin)
 │       ├── admin/
 │       ├── public/
 │       ├── src/
 │       ├── static/
 │       └── vite.config.ts
 ├── packages/
-│   ├── config/                      # Runtime environment validation & defaults
+│   ├── config/                      # Env parsing & validation
 │   └── contracts/                   # Shared schemas, DTOs & routes
 ├── deploy/
-│   ├── backup/                      # Online backup script & restore runbook
-│   ├── cloudflare-r2-worker/        # Optional R2 public proxy Worker
-│   ├── compose.yaml                 # Production Compose stack
-│   ├── compose.e2e.yaml             # E2E Compose stack
-│   ├── deploy.sh                    # Hardened deployment script
+│   ├── backup/                      # Backup script & restore guide
+│   ├── cloudflare-r2-worker/        # Optional R2 proxy Worker
+│   ├── compose.yaml                 # Production Compose file
+│   ├── compose.e2e.yaml             # E2E Compose file
+│   ├── deploy.sh                    # Deploy script with basic safety checks
 │   ├── Dockerfile.api               # Production API image (+ .dev)
 │   ├── Dockerfile.web               # Production Nginx web image (+ .dev)
-│   ├── nginx.conf                   # Edge routing, headers & rate-limit config
-│   └── .env.example                 # Production environment template
-├── docs/                            # Lifecycle, storage, IAM, tasks, privacy & scope docs
-├── e2e/                             # Playwright end-to-end test suites
-├── scripts/                         # Build, release, checksum & E2E helper scripts
-├── .env.example                     # Local development environment template
+│   ├── nginx.conf                   # Routing, headers & rate limits
+│   └── .env.example                 # Production env template
+├── docs/                            # Docs (lifecycle, storage, IAM, tasks, privacy, scope)
+├── e2e/                             # Playwright tests
+├── scripts/                         # Build, release, checksum & E2E scripts
+├── .env.example                     # Local env template
 ├── LICENSE
 ├── README.md
 ├── README-zh.md
@@ -217,9 +219,9 @@ album-commerce/
 
 ---
 
-## Verification, E2E & Backup
+## Checks, E2E & Backups
 
-### Common Checks
+### Local Checks
 
 ```bash
 pnpm lint
@@ -229,17 +231,17 @@ pnpm build
 pnpm checksums:verify
 ```
 
-### End-to-End Tests (Playwright)
+### E2E Tests (Playwright)
 
 ```bash
 pnpm e2e:install
-pnpm e2e:up        # Starts db/api/web on HTTP_PORT=18085 (default)
-pnpm e2e:smoke     # Runs smoke, PWA & scope suites (chromium-mobile + webkit-mobile)
+pnpm e2e:up        # Starts db/api/web on HTTP_PORT=18085 by default
+pnpm e2e:smoke     # Runs smoke, PWA & scope tests (chromium-mobile + webkit-mobile)
 pnpm e2e:v1        # Runs e2e/v1-current-full-journey.spec.ts
 pnpm e2e:down
 ```
 
-Override the default port when needed:
+To use a different port:
 
 ```bash
 HTTP_PORT=18086 pnpm e2e:up
@@ -249,7 +251,7 @@ HTTP_PORT=18086 pnpm e2e:down
 
 ### Backup & Restore
 
-See `deploy/backup/restore.md` for full recovery procedures. Example online backup:
+Full steps are in `deploy/backup/restore.md`. To run an online backup:
 
 ```bash
 ./deploy/backup/backup.sh ./backups/$(date -u +%Y%m%dT%H%M%SZ)
@@ -257,17 +259,23 @@ See `deploy/backup/restore.md` for full recovery procedures. Example online back
 
 ---
 
-## Documentation
+## Roadmap
 
-- Lifecycle contracts: [`docs/lifecycle.md`](docs/lifecycle.md)
-- S3 storage contract & minimal IAM policy: [`docs/s3-storage-contract.md`](docs/s3-storage-contract.md), [`docs/s3-iam-policy.md`](docs/s3-iam-policy.md)
-- Async task handler contracts: [`docs/task-handler-contracts.md`](docs/task-handler-contracts.md)
+- **Desktop client (`desktop`)**: Planned only. The current public repo ships the mobile-first web apps and API (`apps/web`, `apps/api`); desktop support is not the main direction right now.
+
+---
+
+## More Docs
+
+- Lifecycle rules: [`docs/lifecycle.md`](docs/lifecycle.md)
+- S3 storage rules & IAM policy: [`docs/s3-storage-contract.md`](docs/s3-storage-contract.md), [`docs/s3-iam-policy.md`](docs/s3-iam-policy.md)
+- Background task notes: [`docs/task-handler-contracts.md`](docs/task-handler-contracts.md)
 - Privacy & data controls: [`docs/privacy-data-controls.md`](docs/privacy-data-controls.md)
-- Single-store web scope: [`docs/single-store-web-scope.md`](docs/single-store-web-scope.md)
+- Single-store scope: [`docs/single-store-web-scope.md`](docs/single-store-web-scope.md)
 - Cloudflare R2 Worker proxy: [`deploy/cloudflare-r2-worker/README.md`](deploy/cloudflare-r2-worker/README.md)
 
 ---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).
