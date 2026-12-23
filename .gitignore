@@ -12,4 +12,5 @@ runtime/
 backups/
 *.tsbuildinfo
 deploy/compose.local.yaml
+deploy/cloudflare-r2-worker/wrangler.toml
 
