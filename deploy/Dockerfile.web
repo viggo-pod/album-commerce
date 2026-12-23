@@ -1,0 +1,13 @@
+FROM nginx:1.29-alpine AS runtime
+
+ARG VITE_ADMIN_ENTRY_CODE
+RUN test -n "${VITE_ADMIN_ENTRY_CODE}" || (echo "ERROR: VITE_ADMIN_ENTRY_CODE build arg is required" >&2 && exit 1)
+ENV ADMIN_ENTRY_CODE=${VITE_ADMIN_ENTRY_CODE}
+ENV MAX_UPLOAD_BYTES=134217728
+ENV NGINX_ENVSUBST_FILTER="ADMIN_ENTRY_CODE|MAX_UPLOAD_BYTES"
+
+COPY deploy/nginx.conf /etc/nginx/templates/default.conf.template
+COPY runtime/web/public /usr/share/nginx/html/public
+COPY runtime/web/admin /usr/share/nginx/html/admin
+
+EXPOSE 80

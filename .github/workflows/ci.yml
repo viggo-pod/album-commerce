@@ -1,0 +1,171 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'README-zh.md'
+      - 'docs/**'
+      - 'LICENSE'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'README-zh.md'
+      - 'docs/**'
+      - 'LICENSE'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-unit:
+    name: Build, Typecheck, Lint & Unit Tests
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build backend workspaces
+        run: |
+          pnpm --filter @album-commerce/config build
+          pnpm --filter @album-commerce/contracts build
+          pnpm --filter @album-commerce/api build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Verify checksums
+        run: pnpm checksums:verify
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Config & contracts unit tests
+        run: |
+          pnpm --filter @album-commerce/config exec vitest run
+          pnpm --filter @album-commerce/contracts exec vitest run
+
+      - name: API unit tests
+        run: pnpm --filter @album-commerce/api test
+
+      - name: Build web workspaces (public + admin)
+        run: pnpm --filter @album-commerce/web build
+
+      - name: Web unit tests
+        run: pnpm --filter @album-commerce/web test
+
+      - name: Release tooling tests
+        run: node --test scripts/release-tools.test.mjs
+
+  pg17-integration:
+    name: PostgreSQL 17 Integration Tests
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: album_commerce_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d album_commerce_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build backend workspaces
+        run: |
+          pnpm --filter @album-commerce/config build
+          pnpm --filter @album-commerce/contracts build
+          pnpm --filter @album-commerce/api build
+
+      - name: Apply migrations and run PG17 integration tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/album_commerce_test
+          TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/album_commerce_test
+        run: |
+          pnpm --filter @album-commerce/api db:migrate
+          pnpm --filter @album-commerce/api exec vitest run src/infra/resumable-upload.test.ts src/infra/task-queue.test.ts
+
+  e2e:
+    name: Playwright E2E (Chromium Mobile)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    needs: [build-and-unit]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: |
+          if [ "${{ runner.environment }}" = "self-hosted" ]; then
+            pnpm exec playwright install chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
+
+      - name: Start isolated E2E Compose stack
+        run: pnpm e2e:up
+
+      - name: Run core mobile Playwright E2E
+        env:
+          E2E_BASE_URL: http://127.0.0.1:18085
+          VITE_ADMIN_ENTRY_CODE: e2eAdm
+        run: pnpm exec playwright test --config=playwright.ui.config.ts --project=chromium-mobile e2e/smoke.spec.ts e2e/pwa.spec.ts e2e/scope.spec.ts
+
+      - name: Upload E2E screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: test-results
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Tear down E2E Compose stack
+        if: always()
+        run: pnpm e2e:down

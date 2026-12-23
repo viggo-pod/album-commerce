@@ -1,0 +1,3 @@
+DELETE FROM "content_translations" WHERE "source_locale" NOT IN ('zh-CN', 'en-US') OR "target_locale" NOT IN ('zh-CN', 'en-US');--> statement-breakpoint
+ALTER TABLE "content_translations" DROP CONSTRAINT IF EXISTS "content_translations_locale_check";--> statement-breakpoint
+ALTER TABLE "content_translations" ADD CONSTRAINT "content_translations_locale_check" CHECK ("content_translations"."source_locale" IN ('zh-CN', 'en-US') AND "content_translations"."target_locale" IN ('zh-CN', 'en-US') AND "content_translations"."source_locale" <> "content_translations"."target_locale");

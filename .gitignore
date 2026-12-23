@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+data/
+artifacts/
+playwright-report/
+test-results/
+runtime/
+backups/
+*.tsbuildinfo
+deploy/compose.local.yaml
+
