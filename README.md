@@ -5,9 +5,9 @@
 A self-hosted single-store product album and catalog app, built in the style of 微购相册 (wegooooo.com).
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.11-blue.svg)](https://github.com/viggo-pod/album-commerce)
+[![Version](https://img.shields.io/badge/version-1.0.11-blue.svg)](https://github.com/cycliclab/album-commerce)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.12-339933.svg)](package.json)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/viggo-pod/album-commerce/pulls)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/cycliclab/album-commerce/pulls)
 
 **[English](README.md) · [简体中文](README-zh.md)**
 
@@ -17,7 +17,7 @@ A self-hosted single-store product album and catalog app, built in the style of 
 
 > **Mobile-first note:** Both the storefront and the admin panel are built for mobile browsers first. Desktop layout is supported as a convenience, not a primary target. A standalone desktop client is on the roadmap below.
 >
-> Just want a plain photo album with no orders, pricing, or checkout? Use the lighter repo instead: [album-cloud](https://github.com/viggo-pod/album-cloud).
+> Just want a plain photo album with no orders, pricing, or checkout? Use the lighter repo instead: [album-cloud](https://github.com/cycliclab/album-cloud).
 
 ---
 

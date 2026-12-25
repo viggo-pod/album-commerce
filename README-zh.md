@@ -5,9 +5,9 @@
 可以自己部署的单店商品相册系统，参考微购相册（wegooooo.com）的做法，支持发图、报价、询单和下单。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.11-blue.svg)](https://github.com/viggo-pod/album-commerce)
+[![Version](https://img.shields.io/badge/version-1.0.11-blue.svg)](https://github.com/cycliclab/album-commerce)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.12-339933.svg)](package.json)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/viggo-pod/album-commerce/pulls)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/cycliclab/album-commerce/pulls)
 
 **[简体中文](README-zh.md) · [English](README.md)**
 
@@ -17,7 +17,7 @@
 
 > **移动端优先说明**：前台和后台都是按手机端体验来做的，桌面浏览器只是顺带兼容，不是主要方向。独立桌面端属于后续计划（见下方 Roadmap）。
 >
-> 如果你只需要纯相册展示，不想要下单、定价这些电商功能，可以直接用更轻的 [album-cloud](https://github.com/viggo-pod/album-cloud)。
+> 如果你只需要纯相册展示，不想要下单、定价这些电商功能，可以直接用更轻的 [album-cloud](https://github.com/cycliclab/album-cloud)。
 
 ---
 
